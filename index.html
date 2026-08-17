@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VR INVESTMENT SAITAMA - 8-Bit Retro RPG</title>
+  <meta name="description" content="電脳タワーマンション『Saitama』の管理費を回収せよ！ゲームボーイ風レトロRPG">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=DotGothic16&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=16">
+</head>
+<body>
+  <div class="main-wrapper">
+    <!-- GameBoy Device Shell -->
+    <div class="gameboy-chassis" id="gameboyChassis">
+      
+      <!-- Top Vent / Header -->
+      <div class="gb-top-grooves">
+        <div class="groove"></div>
+        <div class="groove"></div>
+        <div class="groove"></div>
+      </div>
+
+      <!-- Screen Bezel -->
+      <div class="gb-screen-bezel">
+        <div class="bezel-header">
+          <div class="bezel-stripe stripe-blue"></div>
+          <div class="bezel-stripe stripe-red"></div>
+          <div class="bezel-title">DOT MATRIX WITH STEREO SOUND</div>
+        </div>
+
+        <div class="screen-container">
+          <div class="battery-indicator">
+            <span class="battery-led" id="batteryLed"></span>
+            <span class="battery-label">BATTERY</span>
+          </div>
+
+          <!-- LCD Game Screen (160x144 logical resolution scaled) -->
+          <div class="lcd-screen" id="lcdScreen">
+            <div class="scanlines"></div>
+            <div class="pixel-matrix"></div>
+            
+            <!-- Game Canvas Viewport -->
+            <div class="game-viewport" id="gameViewport">
+              <!-- Title Screen -->
+              <div class="screen-view active" id="viewTitle">
+                <div class="title-banner">
+                  <div class="title-sub">CYBERNETIC HIGH-RISE RPG</div>
+                  <h1 class="title-main">VR INVESTMENT<br>SAITAMA</h1>
+                  <div class="title-kanji">VR投資 サイタマ</div>
+                </div>
+                <div class="title-message-board">
+                  <div class="board-inner">
+                    <p class="board-poem-line">この詩は、エロールのおくりもの・・・</p>
+                    <p class="board-poem-line highlight">プロジェクト（ぼうけん）は、<br>いつだって思いのままに・・・</p>
+                  </div>
+                </div>
+                <div class="title-blink-text" id="titleStartPrompt">▶ PRESS START OR A</div>
+                <div class="title-theme-credit">♪ Fragile Memory / AI Idol KANON</div>
+                <div class="title-footer">© 1989-2026 EROL SYSTEM CORP</div>
+              </div>
+
+              <!-- Story / Prologue Dialog Screen -->
+              <div class="screen-view" id="viewDialog">
+                <div class="story-box">
+                  <div class="story-header" id="dialogHeader">SYSTEM NOTICE</div>
+                  <div class="story-portrait" id="dialogPortrait">
+                    <div class="portrait-pixel" id="portraitArt"></div>
+                  </div>
+                  <div class="story-content" id="dialogContent">
+                    管理者エージェント EROL よ。<br>
+                    電脳タワーマンション「Saitama」の管理費滞納率が限界に達した。<br>
+                    各階層のVR世界を突破し、四天王とKAMI AIから全額徴収せよ！
+                  </div>
+                  <div class="dialog-prompt">▼ A:つぎへ / B:スキップ</div>
+                </div>
+              </div>
+
+              <!-- Floor Exploration View (RPG Map / Floor Navigator) -->
+              <div class="screen-view" id="viewExploration">
+                <div class="hud-top">
+                  <div class="hud-item"><span class="hud-label">FL:</span><span id="hudFloor">1F</span></div>
+                  <div class="hud-item"><span class="hud-label">HP:</span><span id="hudHp">120/120</span></div>
+                  <div class="hud-item"><span class="hud-label">FEE:</span><span id="hudFee">¥0</span></div>
+                </div>
+
+                <div class="map-container">
+                  <div class="floor-title-badge" id="floorTitleBadge">1F: 管理組合エントランス</div>
+                  <!-- Map grid or Visual Room Canvas -->
+                  <div class="room-canvas" id="roomCanvas">
+                    <div class="room-graphic" id="roomGraphic"></div>
+                    <div class="player-sprite" id="playerSprite">
+                      <div class="sprite-body">👾</div>
+                    </div>
+                    <div class="interactive-points" id="interactivePoints"></div>
+                  </div>
+                </div>
+
+                <div class="exploration-dialog-box" id="exploreDialogBox">
+                  <div class="explore-msg" id="exploreMsg">↑↓←→でいどう。Aボタンでしらべる。STARTでメニュー。</div>
+                </div>
+              </div>
+
+              <!-- Battle View (SaGa Style 8-bit Turn Battle) -->
+              <div class="screen-view" id="viewBattle">
+                <div class="battle-header">
+                  <div class="enemy-name" id="battleEnemyName">SHITENNO GENBU</div>
+                  <div class="enemy-hp-bar">
+                    <span class="bar-label">HP:</span>
+                    <div class="bar-track"><div class="bar-fill" id="enemyHpFill" style="width: 100%;"></div></div>
+                  </div>
+                </div>
+
+                <div class="battle-arena">
+                  <div class="enemy-sprite-container" id="enemySpriteContainer">
+                    <div class="enemy-sprite" id="enemySprite"></div>
+                  </div>
+                  <div class="battle-fx-layer" id="battleFxLayer"></div>
+                </div>
+
+                <div class="battle-status-row">
+                  <div class="party-status-box">
+                    <div class="party-name">EROL</div>
+                    <div class="party-hp"><span class="label">HP</span> <span id="battlePlayerHp">120</span></div>
+                    <div class="party-mp"><span class="label">MP</span> <span id="battlePlayerMp">30</span></div>
+                  </div>
+                  <div class="battle-log-box" id="battleLogBox">
+                    <div id="battleLogText">げんぶさんが あらわれた！<br>「かんりひ など はらわん！」</div>
+                  </div>
+                </div>
+
+                <div class="battle-command-menu" id="battleCommandMenu">
+                  <button class="cmd-btn active" data-cmd="fight" id="cmdFight">▶ たたかう</button>
+                  <button class="cmd-btn" data-cmd="magic" id="cmdMagic">▶ まほう</button>
+                  <button class="cmd-btn" data-cmd="item" id="cmdItem">▶ アイテム</button>
+                  <button class="cmd-btn" data-cmd="ai-talk" id="cmdAiTalk">▶ AIこうしょう</button>
+                </div>
+
+                <!-- Submenu for Magic / Item -->
+                <div class="battle-sub-menu hidden" id="battleSubMenu">
+                  <div class="sub-menu-title" id="subMenuTitle">まほうを えらべ</div>
+                  <div class="sub-menu-list" id="subMenuList"></div>
+                  <div class="sub-menu-footer">B: もどる</div>
+                </div>
+              </div>
+
+              <!-- Elevator / Floor Select Modal Screen -->
+              <div class="screen-view" id="viewElevator">
+                <div class="elevator-frame">
+                  <div class="elevator-title">=== SAITAMA ELEVATOR ===</div>
+                  <div class="elevator-display">
+                    <div class="display-current">げんざいち: <span id="elevCurrentFl">1F</span></div>
+                    <div class="display-status" id="elevStatus">エレベーター稼働中</div>
+                  </div>
+                  <div class="elevator-floor-list" id="elevFloorList">
+                    <!-- Floor buttons rendered by JS -->
+                  </div>
+                  <div class="elevator-footer">▲▼でせんたく / A:いどう / B:キャンセル</div>
+                </div>
+              </div>
+
+              <!-- Status / Inventory Menu Screen -->
+              <div class="screen-view" id="viewMenu">
+                <div class="status-menu-frame">
+                  <div class="menu-tab-header">
+                    <div class="tab-item active" id="tabStatus">STATUS</div>
+                    <div class="tab-item" id="tabItems">ITEM</div>
+                    <div class="tab-item" id="tabGemini">AI INTEL</div>
+                  </div>
+                  <div class="menu-body" id="menuBody">
+                    <!-- Dynamic status content -->
+                  </div>
+                  <div class="menu-footer">START / B: とじる</div>
+                </div>
+              </div>
+
+              <!-- Ending Screen -->
+              <div class="screen-view" id="viewEnding">
+                <div class="ending-header">MISSION COMPLETE</div>
+                <div class="ending-art" id="endingArt"></div>
+                <div class="ending-scroll-text" id="endingText">
+                  電脳タワーマンション「Saitama」の<br>
+                  すべての滞納管理費（計¥88,000,000）を徴収完了！<br><br>
+                  四天王とKAMI AIは正常化され、<br>
+                  SaitamaのVR空間に平和が戻った。<br><br>
+                  だが、エロールの端末に新たな通知が届く…<br>
+                  「NEXT MISSION: VR CHIBA」<br><br>
+                  THE END - THANK YOU FOR PLAYING!
+                </div>
+                <button class="ending-restart-btn" id="endingRestartBtn">▶ タイトルへもどる (A)</button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-footer">
+          <div class="nintendo-logo">EROL SOUND SYSTEM</div>
+        </div>
+      </div>
+
+      <!-- GameBoy Controls Surface -->
+      <div class="gb-controls">
+        <div class="brand-text">VR SAITAMA <span>GAME BOY RPG</span></div>
+
+        <div class="controls-row-top">
+          <!-- D-PAD -->
+          <div class="dpad-container">
+            <div class="dpad">
+              <button class="dpad-btn dpad-up" id="btnUp" data-key="ArrowUp" aria-label="Up">▲</button>
+              <button class="dpad-btn dpad-left" id="btnLeft" data-key="ArrowLeft" aria-label="Left">◀</button>
+              <div class="dpad-center"></div>
+              <button class="dpad-btn dpad-right" id="btnRight" data-key="ArrowRight" aria-label="Right">▶</button>
+              <button class="dpad-btn dpad-down" id="btnDown" data-key="ArrowDown" aria-label="Down">▼</button>
+            </div>
+          </div>
+
+          <!-- Action Buttons (B & A) -->
+          <div class="action-buttons">
+            <div class="btn-cluster">
+              <div class="btn-wrapper">
+                <button class="action-btn btn-b" id="btnB" data-key="KeyX" aria-label="B Button">B</button>
+                <span class="btn-label">B (CANCEL/RUN)</span>
+              </div>
+              <div class="btn-wrapper">
+                <button class="action-btn btn-a" id="btnA" data-key="KeyZ" aria-label="A Button">A</button>
+                <span class="btn-label">A (ACTION/OK)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Option Buttons (SELECT & START) -->
+        <div class="controls-row-bottom">
+          <div class="opt-btn-wrapper">
+            <button class="opt-btn btn-select" id="btnSelect" data-key="ShiftLeft" aria-label="Select Button"></button>
+            <span class="opt-label">SELECT</span>
+          </div>
+          <div class="opt-btn-wrapper">
+            <button class="opt-btn btn-start" id="btnStart" data-key="Enter" aria-label="Start Button"></button>
+            <span class="opt-label">START</span>
+          </div>
+        </div>
+
+        <!-- Speaker Grille -->
+        <div class="speaker-grille">
+          <div class="speaker-hole"></div>
+          <div class="speaker-hole"></div>
+          <div class="speaker-hole"></div>
+          <div class="speaker-hole"></div>
+          <div class="speaker-hole"></div>
+          <div class="speaker-hole"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Side Panel: Instruction & AI Settings -->
+    <aside class="sidebar-guide">
+      <div class="guide-card">
+        <h2>🎮 VR INVESTMENT SAITAMA</h2>
+        <p class="guide-tagline">仮想投資Saitama レトロゲームボーイRPG</p>
+        
+        <div class="sound-toggle-box">
+          <button class="sound-btn" id="btnAudioToggle">🔊 BGM/SE: ON</button>
+        </div>
+
+        <div class="guide-section">
+          <h3>⌨️ キーボード操作方法</h3>
+          <ul class="key-list">
+            <li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> または <kbd>W</kbd><kbd>S</kbd><kbd>A</kbd><kbd>D</kbd> : いどう / せんたく</li>
+            <li><kbd>Z</kbd> または <kbd>Space</kbd> : <strong>Aボタン</strong> (決定 / こうげき / しらべる)</li>
+            <li><kbd>X</kbd> または <kbd>Esc</kbd> : <strong>Bボタン</strong> (キャンセル / もどる)</li>
+            <li><kbd>Enter</kbd> : <strong>STARTボタン</strong> (メニュー / ゲーム開始)</li>
+            <li><kbd>Shift</kbd> : <strong>SELECTボタン</strong> (クイックステータス)</li>
+          </ul>
+        </div>
+
+        <div class="guide-section">
+          <h3>🏢 ストーリー概要</h3>
+          <p class="story-p">
+            高層電脳タワー「Saitama」では、四天王（げんぶ・せいりゅう・びゃっこ・すざく）とチーフクリエーターあしゅら、そして超知能KAMI AIが管理費を滞納し、電脳空間を不法占拠していた。
+          </p>
+          <p class="story-p">
+            管理者エージェント<strong>EROL</strong>となり、各フロアを攻略して管理費を徴収せよ！最上階で伝説のアイテム<strong>「チェーンソー」</strong>が火を噴く！？
+          </p>
+        </div>
+
+        <div class="guide-section">
+          <h3>✨ Emerald Glitch デザインパレット</h3>
+          <div class="palette-preview">
+            <div class="palette-swatch" style="background:#081820; color:#e0f8d0;">#081820<br>Darkest</div>
+            <div class="palette-swatch" style="background:#346856; color:#e0f8d0;">#346856<br>Deep Forest</div>
+            <div class="palette-swatch" style="background:#88c070; color:#081820;">#88c070<br>Moss Glitch</div>
+            <div class="palette-swatch" style="background:#e0f8d0; color:#081820;">#e0f8d0<br>Screen Tint</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="assets.js?v=16"></script>
+  <script src="audio.js?v=16"></script>
+  <script src="game.js?v=16"></script>
+</body>
+</html>
